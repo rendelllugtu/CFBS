@@ -6,25 +6,29 @@ import {
 } from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: number): Promise<User | undefined>;
+  getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
   getProducts(): Promise<Product[]>;
   getProduct(id: number): Promise<Product | undefined>;
+  createProduct(product: Partial<Product>): Promise<Product>;
+  updateProduct(id: number, product: Partial<Product>): Promise<Product>;
+  deleteProduct(id: number): Promise<void>;
   
-  getCartItems(userId: number): Promise<CartItem[]>;
-  addToCart(userId: number, productId: number, quantity: number): Promise<CartItem>;
+  getCartItems(userId: string): Promise<CartItem[]>;
+  addToCart(userId: string, productId: number, quantity: number): Promise<CartItem>;
   updateCartItem(id: number, quantity: number): Promise<CartItem>;
   removeFromCart(id: number): Promise<void>;
-  clearCart(userId: number): Promise<void>;
+  clearCart(userId: string): Promise<void>;
   
-  createOrder(userId: number, totalAmount: string, items: { productId: number; quantity: number; price: string }[]): Promise<Order>;
-  getOrders(userId: number): Promise<Order[]>;
+  createOrder(userId: string, totalAmount: string, items: { productId: number; quantity: number; price: string }[], paymentMethod?: string, referenceNumber?: string): Promise<Order>;
+  getOrders(userId: string): Promise<Order[]>;
+  getAllOrders(): Promise<Order[]>;
 }
 
 export class DatabaseStorage implements IStorage {
-  async getUser(id: number): Promise<User | undefined> {
+  async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
@@ -48,7 +52,21 @@ export class DatabaseStorage implements IStorage {
     return product;
   }
 
-  async getCartItems(userId: number): Promise<CartItem[]> {
+  async createProduct(productInput: Partial<Product>): Promise<Product> {
+    const [product] = await db.insert(products).values(productInput as any).returning();
+    return product;
+  }
+
+  async updateProduct(id: number, productInput: Partial<Product>): Promise<Product> {
+    const [product] = await db.update(products).set(productInput).where(eq(products.id, id)).returning();
+    return product;
+  }
+
+  async deleteProduct(id: number): Promise<void> {
+    await db.delete(products).where(eq(products.id, id));
+  }
+
+  async getCartItems(userId: string): Promise<CartItem[]> {
     return await db.query.cartItems.findMany({
       where: eq(cartItems.userId, userId),
       with: {
@@ -57,7 +75,7 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
-  async addToCart(userId: number, productId: number, quantity: number): Promise<CartItem> {
+  async addToCart(userId: string, productId: number, quantity: number): Promise<CartItem> {
     // Check if exists
     const existing = await db.select().from(cartItems).where(
       eq(cartItems.userId, userId) && eq(cartItems.productId, productId)
@@ -102,16 +120,18 @@ export class DatabaseStorage implements IStorage {
     await db.delete(cartItems).where(eq(cartItems.id, id));
   }
 
-  async clearCart(userId: number): Promise<void> {
+  async clearCart(userId: string): Promise<void> {
     await db.delete(cartItems).where(eq(cartItems.userId, userId));
   }
 
-  async createOrder(userId: number, totalAmount: string, items: { productId: number; quantity: number; price: string }[]): Promise<Order> {
+  async createOrder(userId: string, totalAmount: string, items: { productId: number; quantity: number; price: string }[], paymentMethod?: string, referenceNumber?: string): Promise<Order> {
     // Transaction ideally
     const [order] = await db.insert(orders).values({
       userId,
       totalAmount,
       status: "completed", // Auto complete for MVP
+      paymentMethod: paymentMethod || "cash",
+      referenceNumber: referenceNumber || null,
     }).returning();
 
     if (items.length > 0) {
@@ -128,9 +148,22 @@ export class DatabaseStorage implements IStorage {
     return order;
   }
 
-  async getOrders(userId: number): Promise<Order[]> {
+  async getOrders(userId: string): Promise<Order[]> {
     return await db.query.orders.findMany({
       where: eq(orders.userId, userId),
+      with: {
+        items: {
+          with: {
+            product: true
+          }
+        }
+      },
+      orderBy: (orders, { desc }) => [desc(orders.createdAt)],
+    });
+  }
+
+  async getAllOrders(): Promise<Order[]> {
+    return await db.query.orders.findMany({
       with: {
         items: {
           with: {

@@ -16,46 +16,58 @@ export default function Home() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center overflow-hidden">
-        {/* Abstract Background */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent z-10" />
-          {/* landing page hero food business supplies darker */}
+      <section className="relative h-[90vh] flex items-center justify-center overflow-hidden pt-20">
+        {/* Abstract Background with Parallax effect */}
+        <motion.div 
+          className="absolute inset-0 z-0"
+          initial={{ scale: 1.1 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/30 z-10" />
           <img
             src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2574&auto=format&fit=crop"
             alt="Food Business Supplies"
-            className="w-full h-full object-cover opacity-50"
+            className="w-full h-full object-cover opacity-40"
           />
-        </div>
+        </motion.div>
 
-        <div className="container mx-auto px-4 relative z-20">
+        <div className="container mx-auto px-4 relative z-20 text-center">
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-2xl"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="max-w-4xl mx-auto flex flex-col items-center"
           >
-            <span className="text-primary font-bold tracking-widest uppercase mb-4 block">
-              Est. 2024
-            </span>
-            <h1 className="text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-tight">
-              Start Your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-orange-500">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.5, duration: 0.5 }}
+              className="px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-bold tracking-widest uppercase mb-8"
+            >
+              Established 2024
+            </motion.div>
+            
+            <h1 className="text-6xl md:text-8xl font-display font-extrabold text-white mb-6 leading-[1.1] tracking-tight">
+              Start Your <br className="hidden md:block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-yellow-300 to-orange-400">
                 Food Business
               </span>
-              <br /> Today
+              <br className="hidden md:block" /> Today
             </h1>
-            <p className="text-lg text-muted-foreground mb-8 max-w-lg leading-relaxed">
-              CFBS Trading is your one-stop shop for quality food packaging, raw materials, and complete business starter packages in Dasmariñas, Cavite.
+            
+            <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-2xl leading-relaxed mx-auto">
+              CFBS Trading is your one-stop shop for premium food packaging, raw materials, and complete starter packages.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+            
+            <div className="flex flex-col sm:flex-row gap-6 justify-center w-full sm:w-auto">
               <Link href="/shop">
-                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 h-14 text-lg">
-                  Shop Now <ArrowRight className="ml-2 h-5 w-5" />
+                <Button size="lg" className="h-14 px-10 text-lg font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_0_20px_rgba(255,215,0,0.3)] hover:shadow-[0_0_30px_rgba(255,215,0,0.5)] transition-all duration-300 rounded-xl">
+                  Shop Catalog <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Link href="#featured">
-                <Button size="lg" variant="outline" className="border-white/20 hover:bg-white/10 text-white h-14 text-lg">
+                <Button size="lg" variant="outline" className="h-14 px-10 text-lg font-bold border-white/20 hover:bg-white/10 text-white rounded-xl backdrop-blur-sm transition-all duration-300">
                   View Packages
                 </Button>
               </Link>
@@ -65,8 +77,9 @@ export default function Home() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-20 bg-card/50 border-y border-white/5">
-        <div className="container mx-auto px-4">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-primary/5 pattern-dotted opacity-50 z-0" />
+        <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {[
               { icon: Package, title: "Wholesale Prices", desc: "Best value for your business needs" },
@@ -76,17 +89,18 @@ export default function Home() {
             ].map((feature, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
+                transition={{ delay: i * 0.1, duration: 0.5 }}
                 viewport={{ once: true }}
-                className="bg-background/50 p-6 rounded-2xl border border-white/5 hover:border-primary/30 transition-colors"
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="glass-panel glass-panel-hover p-8 rounded-2xl flex flex-col items-center text-center group"
               >
-                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 text-primary">
-                  <feature.icon className="h-6 w-6" />
+                <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6 text-primary group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                  <feature.icon className="h-8 w-8" />
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.desc}</p>
+                <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{feature.desc}</p>
               </motion.div>
             ))}
           </div>

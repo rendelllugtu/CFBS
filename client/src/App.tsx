@@ -8,6 +8,10 @@ import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
 import Cart from "@/pages/Cart";
 import Orders from "@/pages/Orders";
+import CheckoutRedirect from "@/pages/CheckoutRedirect";
+import AuthPage from "@/pages/Auth";
+import Admin from "@/pages/Admin";
+import { FloatingChat } from "@/components/FloatingChat";
 
 function Router() {
   return (
@@ -16,6 +20,9 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/cart" component={Cart} />
       <Route path="/orders" component={Orders} />
+      <Route path="/checkout-redirect" component={CheckoutRedirect} />
+      <Route path="/auth" component={AuthPage} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -27,6 +34,7 @@ function App() {
       <TooltipProvider>
         <Router />
         <Toaster />
+        <FloatingChat />
       </TooltipProvider>
     </QueryClientProvider>
   );

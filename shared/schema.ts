@@ -2,14 +2,8 @@ import { pgTable, text, serial, integer, boolean, timestamp, numeric } from "dri
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
+import { users } from "./models/auth";
 
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  role: text("role").default("customer").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
 
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
@@ -18,21 +12,31 @@ export const products = pgTable("products", {
   price: numeric("price").notNull(),
   imageUrl: text("image_url").notNull(),
   category: text("category").notNull(),
+  // New columns for Shopee and Inventory
+  stock: integer("stock").notNull().default(0),
+  shopeeItemId: text("shopee_item_id"),
+  shopeeUrl: text("shopee_url"),
 });
 
 export const cartItems = pgTable("cart_items", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
+  userId: text("user_id").notNull(),
   productId: integer("product_id").notNull(),
   quantity: integer("quantity").notNull().default(1),
 });
 
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
+  userId: text("user_id").notNull(),
   status: text("status").notNull().default("pending"),
   totalAmount: numeric("total_amount").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
+  // New columns for Shopee Integration
+  shopeeOrderId: text("shopee_order_id"),
+  source: text("source").notNull().default("local"),
+  // Payment tracking
+  paymentMethod: text("payment_method").notNull().default("cash"),
+  referenceNumber: text("reference_number"),
 });
 
 export const orderItems = pgTable("order_items", {
@@ -49,6 +53,10 @@ export const cartItemsRelations = relations(cartItems, ({ one }) => ({
     fields: [cartItems.productId],
     references: [products.id],
   }),
+  user: one(users, {
+    fields: [cartItems.userId],
+    references: [users.id],
+  }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
@@ -62,8 +70,12 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   }),
 }));
 
-export const ordersRelations = relations(orders, ({ many }) => ({
+export const ordersRelations = relations(orders, ({ many, one }) => ({
   items: many(orderItems),
+  user: one(users, {
+    fields: [orders.userId],
+    references: [users.id],
+  }),
 }));
 
 // Schemas

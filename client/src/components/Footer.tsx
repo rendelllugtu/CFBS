@@ -2,8 +2,9 @@ import { Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-black/40 border-t border-white/10 pt-16 pb-8">
-      <div className="container mx-auto px-4">
+    <footer className="relative bg-background border-t border-white/5 pt-16 pb-8 overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      <div className="container mx-auto px-4 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
           {/* Brand */}
           <div className="space-y-4">

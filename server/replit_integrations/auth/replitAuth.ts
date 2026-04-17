@@ -10,6 +10,10 @@ import { authStorage } from "./storage";
 
 const getOidcConfig = memoize(
   async () => {
+    if (!process.env.REPL_ID) {
+      console.warn("[Auth] No REPL_ID found. Using mock OIDC configuration for local development.");
+      return {} as any; // Stub for local dev
+    }
     return await client.discovery(
       new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
       process.env.REPL_ID!
@@ -20,22 +24,32 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  
+  let sessionStore: any;
+  if (process.env.REPL_ID) {
+    const pgStore = connectPg(session);
+    sessionStore = new pgStore({
+      conString: process.env.DATABASE_URL,
+      createTableIfMissing: false,
+      ttl: sessionTtl,
+      tableName: "sessions",
+    });
+  } else {
+    console.log("[Auth] Using MEMORY session store for local development stability.");
+  }
+
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
+    rolling: true,
+    name: "cavite.sid", // Custom name to avoid conflicts
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       maxAge: sessionTtl,
+      sameSite: "lax",
     },
   });
 }
@@ -65,6 +79,72 @@ export async function setupAuth(app: Express) {
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
+
+  if (!process.env.REPL_ID) {
+    console.log("[Auth] NO REPL_ID detected. Running in local development mode.");
+    console.warn("[Auth] Skipping OIDC setup on localhost.");
+    
+    passport.serializeUser((user: Express.User, cb) => cb(null, user));
+    passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+    
+    // Stub login for local dev
+    app.get("/api/login", async (req, res) => {
+      const username = (req.query.username as string) || "local-user";
+      const password = (req.query.password as string) || "";
+      const isAdminUser = username.toLowerCase() === "admin" || username === "Admin";
+      
+      // If they explicitly try to login as Admin, check for password '123'
+      if (isAdminUser && password !== "123") {
+        return res.status(401).send("Invalid credentials for Admin account. Password must be '123'.");
+      }
+
+      const mockUser = { 
+        id: isAdminUser ? "admin-id" : "1", 
+        username: username,
+        email: isAdminUser ? "admin@example.com" : "local@example.com",
+        firstName: isAdminUser ? "Admin" : "Local",
+        lastName: "User",
+        role: isAdminUser ? "admin" : "customer",
+        // Add fields that the middleware/routes expect
+        expires_at: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60), // 1 week
+        claims: {
+          sub: isAdminUser ? "admin-id" : "1",
+          email: isAdminUser ? "admin@example.com" : "local@example.com",
+          first_name: isAdminUser ? "Admin" : "Local",
+          last_name: "User"
+        }
+      };
+      
+      // Ensure user exists in our DB so foreign keys work
+      await authStorage.upsertUser({
+        id: mockUser.id,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        lastName: mockUser.lastName,
+        role: mockUser.role,
+        profileImageUrl: null
+      });
+
+      const returnTo = (req.query.returnTo as string) || req.get("referer") || "/";
+      req.login(mockUser, (err) => {
+        if (err) {
+          console.error("[Auth Login Error]", err);
+          return res.status(500).send("Login failed internally");
+        }
+        
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("[Auth Session Save Error]", saveErr);
+            return res.status(500).send("Failed to save session");
+          }
+          console.log(`[Auth] User ${username} logged in successfully, session saved. Redirecting to ${returnTo}`);
+          res.redirect(returnTo);
+        });
+      });
+    });
+    
+    return;
+  }
 
   const config = await getOidcConfig();
 
@@ -133,7 +213,17 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // In local development or for mock users, we might not have expires_at
+  // If REPL_ID is missing, we are in local dev mode.
+  if (!user.expires_at && !process.env.REPL_ID) {
+    return next();
+  }
+
+  if (!user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 

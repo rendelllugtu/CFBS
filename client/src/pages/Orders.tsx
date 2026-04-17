@@ -4,13 +4,14 @@ import { useOrders } from "@/hooks/use-orders";
 import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "wouter";
 
 export default function Orders() {
   const { user } = useAuth();
   const { data: orders, isLoading } = useOrders();
 
   if (!user) {
-    window.location.href = "/api/login";
+    window.location.href = "/auth?returnTo=/orders";
     return null;
   }
 
@@ -30,9 +31,9 @@ export default function Orders() {
         ) : !orders || orders.length === 0 ? (
           <div className="bg-card rounded-xl border border-white/5 p-12 text-center">
             <p className="text-muted-foreground mb-4">You haven't placed any orders yet.</p>
-            <Button variant="outline" onClick={() => window.location.href = "/shop"}>
-              Start Shopping
-            </Button>
+            <Link href="/shop">
+              <Button variant="outline">Start Shopping</Button>
+            </Link>
           </div>
         ) : (
           <div className="space-y-6">

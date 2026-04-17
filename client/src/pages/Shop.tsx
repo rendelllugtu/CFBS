@@ -6,6 +6,7 @@ import { useProducts } from "@/hooks/use-products";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Filter } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const CATEGORIES = ["All", "Packages", "Raw Materials", "Packaging"];
 
@@ -68,21 +69,32 @@ export default function Shop() {
         {/* Products Grid */}
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="bg-card rounded-xl h-[400px] animate-pulse" />
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n, i) => (
+              <motion.div 
+                key={n} 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                className="glass-panel rounded-2xl h-[420px] animate-pulse" 
+              />
             ))}
           </div>
         ) : filteredProducts?.length === 0 ? (
-          <div className="text-center py-24 border border-dashed border-white/10 rounded-2xl">
-            <h3 className="text-xl font-bold text-white mb-2">No products found</h3>
-            <p className="text-muted-foreground">Try adjusting your search or category.</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="text-center py-24 border border-dashed border-white/10 rounded-2xl glass-panel"
+          >
+            <h3 className="text-2xl font-bold text-white mb-3">No products found</h3>
+            <p className="text-muted-foreground text-lg">Try adjusting your search or category filter.</p>
+          </motion.div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filteredProducts?.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <AnimatePresence>
+              {filteredProducts?.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </main>
 
