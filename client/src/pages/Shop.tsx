@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Filter } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { CATEGORIES as OFFICIAL_CATEGORIES } from "@/lib/categories";
 
-const CATEGORIES = ["All", "Packages", "Raw Materials", "Packaging"];
+const CATEGORIES = ["All", ...OFFICIAL_CATEGORIES];
 
 export default function Shop() {
   const { data: products, isLoading } = useProducts();

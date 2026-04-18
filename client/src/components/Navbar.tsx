@@ -32,7 +32,7 @@ export function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
           <div className="h-10 w-10 overflow-hidden rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-            <img src="/logo.png" alt="Cavite Food Business Supply" className="h-full w-full object-cover" />
+            <img src="/logo.jpg" alt="Cavite Food Business Supply" className="h-full w-full object-cover" />
           </div>
           <span className="font-display font-bold text-xl tracking-tighter hidden sm:block">
             CFBS<span className="text-primary">.</span>

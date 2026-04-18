@@ -5,30 +5,43 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { useProducts } from "@/hooks/use-products";
-import { motion } from "framer-motion";
+import { useScroll, useTransform, motion } from "framer-motion";
+import { useRef, useMemo } from "react";
 
 export default function Home() {
   const { data: products, isLoading } = useProducts();
-  const featuredProducts = products?.slice(0, 3) || [];
+  
+  // Hand-pick featured products, or fallback to the 3 most recent items
+  const featuredProducts = useMemo(() => {
+    if (!products) return [];
+    const featured = products.filter(p => p.isFeatured);
+    return featured.length > 0 ? featured.slice(0, 3) : products.slice(0, 3);
+  }, [products]);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+
+  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const backgroundScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative h-[90vh] flex items-center justify-center overflow-hidden pt-20">
+      <section ref={heroRef} className="relative h-[90vh] flex items-center justify-center overflow-hidden pt-20">
         {/* Abstract Background with Parallax effect */}
         <motion.div 
-          className="absolute inset-0 z-0"
-          initial={{ scale: 1.1 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
+          style={{ y: backgroundY, scale: backgroundScale }}
+          className="absolute inset-0 z-0 origin-center pointer-events-none"
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/30 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20 z-10" />
           <img
-            src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2574&auto=format&fit=crop"
+            src="/BG.png"
             alt="Food Business Supplies"
-            className="w-full h-full object-cover opacity-40"
+            className="w-full h-full object-cover opacity-60 scale-105"
           />
         </motion.div>
 

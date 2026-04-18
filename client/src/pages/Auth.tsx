@@ -39,9 +39,10 @@ export default function AuthPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const username = formData.get("username") as string;
-    const password = formData.get("password") as string;
+    const isForm = e.currentTarget instanceof HTMLFormElement;
+    const formData = isForm ? new FormData(e.currentTarget) : null;
+    const username = formData?.get("username") as string || "social-user";
+    const password = formData?.get("password") as string || "";
 
     // Simulate a premium login experience
     setTimeout(() => {
@@ -54,7 +55,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center overflow-hidden bg-[#0a0a0a]">
+    <div className="min-h-screen relative flex items-center justify-center overflow-hidden bg-background">
       {/* Background Decorative Elements */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yellow-500/10 blur-[120px] rounded-full" />
@@ -77,8 +78,8 @@ export default function AuthPage() {
 
           {/* Logo Section */}
           <div className="flex flex-col items-center mb-8 text-center">
-            <div className="h-20 w-20 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(255,215,0,0.1)] overflow-hidden">
-              <img src="/logo.png" alt="Cavite Food Business Supply" className="h-full w-full object-cover" />
+            <div className="h-24 w-24 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(255,215,0,0.1)] overflow-hidden">
+              <img src="/logo.jpg" alt="Cavite Food Business Supply" className="h-full w-full object-cover scale-110" />
             </div>
             <h1 className="text-4xl font-display font-bold text-white tracking-tight">
               Cavite <span className="text-primary italic text-shadow-glow">Mart</span>
@@ -193,17 +194,27 @@ export default function AuthPage() {
                     <div className="w-full border-t border-white/10"></div>
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-[#0a0a0a]/80 backdrop-blur-md px-4 text-muted-foreground">Or continue with</span>
+                    <span className="bg-background px-4 text-muted-foreground">Or continue with</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" className="border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl" onClick={handleMockLogin}>
+                  <a 
+                    href="https://www.facebook.com/login" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center border border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl transition-colors"
+                  >
                     <Facebook className="mr-2 h-4 w-4 text-[#1877F2]" /> Facebook
-                  </Button>
-                  <Button variant="outline" className="border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl" onClick={handleMockLogin}>
+                  </a>
+                  <a 
+                    href="https://accounts.google.com/signin" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center border border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl transition-colors"
+                  >
                     <Mail className="mr-2 h-4 w-4" /> Google
-                  </Button>
+                  </a>
                 </div>
               </CardContent>
               <CardFooter className="bg-white/5 border-t border-white/5 p-6 flex flex-col scale-check">

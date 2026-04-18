@@ -16,6 +16,11 @@ export const products = pgTable("products", {
   stock: integer("stock").notNull().default(0),
   shopeeItemId: text("shopee_item_id"),
   shopeeUrl: text("shopee_url"),
+  // New columns for Promotions and Sales
+  isFeatured: boolean("is_featured").notNull().default(false),
+  isSale: boolean("is_sale").notNull().default(false),
+  salePrice: numeric("sale_price"),
+  promoLabel: text("promo_label"),
 });
 
 export const cartItems = pgTable("cart_items", {

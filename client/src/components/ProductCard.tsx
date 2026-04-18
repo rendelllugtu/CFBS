@@ -46,7 +46,17 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         />
         
         {/* Badges */}
-        <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
+        <div className="absolute top-4 right-4 z-20 flex flex-col gap-2 items-end">
+          {product.isSale && (
+            <span className="bg-red-500 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-[0_0_15px_rgba(239,68,68,0.5)]">
+              SALE
+            </span>
+          )}
+          {product.promoLabel && (
+            <span className="backdrop-blur-md bg-primary text-primary-foreground px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-lg">
+              {product.promoLabel}
+            </span>
+          )}
           <span className="backdrop-blur-md bg-black/40 text-white border border-white/10 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-lg">
             {product.category}
           </span>
@@ -85,9 +95,22 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         </p>
 
         <div className="flex items-center justify-between mt-auto">
-          <span className="text-2xl font-bold text-white tracking-tight">
-            <span className="text-primary text-lg">₱</span>{parseFloat(product.price).toLocaleString()}
-          </span>
+          <div className="flex flex-col">
+            {product.isSale && product.salePrice ? (
+              <>
+                <span className="text-2xl font-bold text-primary tracking-tight">
+                  <span className="text-xs mr-0.5">₱</span>{parseFloat(product.salePrice).toLocaleString()}
+                </span>
+                <span className="text-xs text-muted-foreground line-through opacity-70">
+                  ₱{parseFloat(product.price).toLocaleString()}
+                </span>
+              </>
+            ) : (
+              <span className="text-2xl font-bold text-white tracking-tight">
+                <span className="text-primary text-lg">₱</span>{parseFloat(product.price).toLocaleString()}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </motion.div>

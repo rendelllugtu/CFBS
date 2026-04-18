@@ -10,8 +10,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2, ShoppingCart, Minus, TrendingUp, Package, DollarSign } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, ShoppingCart, Minus, TrendingUp, Package, DollarSign, Star } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { CATEGORIES } from "@/lib/categories";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from "recharts";
 
 export default function Admin() {
@@ -245,7 +249,11 @@ export default function Admin() {
                         <TableCell>
                           <img src={prod.imageUrl} alt={prod.name} className="w-12 h-12 object-cover rounded-md" />
                         </TableCell>
-                        <TableCell className="font-medium text-white">{prod.name}</TableCell>
+                        <TableCell className="font-medium text-white flex items-center gap-2">
+                          {prod.name}
+                          {prod.isFeatured && <Star className="h-4 w-4 fill-primary text-primary" />}
+                          {prod.isSale && <Badge variant="outline" className="text-[10px] border-primary text-primary">SALE</Badge>}
+                        </TableCell>
                         <TableCell className="text-white/70">{prod.category}</TableCell>
                         <TableCell className="text-white/70">₱{parseFloat(prod.price).toLocaleString()}</TableCell>
                         <TableCell className="text-white/70">
@@ -497,11 +505,19 @@ export default function Admin() {
               </div>
               <div className="grid gap-2">
                 <label className="text-sm font-medium">Category</label>
-                <Input 
+                <Select 
                   value={editingProduct?.category || ''} 
-                  onChange={e => setEditingProduct({ ...editingProduct, category: e.target.value })}
-                  className="bg-white/5 border-white/10"
-                />
+                  onValueChange={val => setEditingProduct({ ...editingProduct, category: val })}
+                >
+                  <SelectTrigger className="bg-white/5 border-white/10">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-background border-white/20">
+                    {CATEGORIES.map(cat => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="grid gap-2">
                 <label className="text-sm font-medium">Description</label>
@@ -512,6 +528,57 @@ export default function Admin() {
                 />
               </div>
               
+              <div className="grid gap-4 p-4 bg-primary/5 rounded-2xl border border-primary/20 mt-2">
+                <h4 className="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                  <Star className="h-4 w-4" /> Promotions & Marketing
+                </h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold">Featured Product</Label>
+                    <p className="text-[10px] text-muted-foreground italic">Showcase on Home Page hero section</p>
+                  </div>
+                  <Switch 
+                    checked={editingProduct?.isFeatured || false} 
+                    onCheckedChange={checked => setEditingProduct({ ...editingProduct, isFeatured: checked })}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold">Enable Sale Price</Label>
+                    <p className="text-[10px] text-muted-foreground italic">Highlight discounts to customers</p>
+                  </div>
+                  <Switch 
+                    checked={editingProduct?.isSale || false} 
+                    onCheckedChange={checked => setEditingProduct({ ...editingProduct, isSale: checked })}
+                  />
+                </div>
+
+                {editingProduct?.isSale && (
+                  <div className="grid gap-2 animate-in slide-in-from-top-2">
+                    <Label className="text-xs font-medium">Sale Price (₱)</Label>
+                    <Input 
+                      type="number"
+                      value={editingProduct?.salePrice || ''} 
+                      onChange={e => setEditingProduct({ ...editingProduct, salePrice: e.target.value })}
+                      placeholder="Enter discounted price"
+                      className="bg-black/20 border-primary/20 h-9"
+                    />
+                  </div>
+                )}
+
+                <div className="grid gap-2">
+                  <Label className="text-xs font-medium">Custom Promo Badge (Optional)</Label>
+                  <Input 
+                    value={editingProduct?.promoLabel || ''} 
+                    onChange={e => setEditingProduct({ ...editingProduct, promoLabel: e.target.value })}
+                    placeholder="e.g. HOT, NEW, LIMITED"
+                    className="bg-black/20 border-white/10 h-9 placeholder:text-white/20"
+                  />
+                </div>
+              </div>
+
               <div className="grid gap-2">
                 <label className="text-sm font-medium">Image Settings</label>
                 <div className="flex flex-col gap-2 p-3 bg-white/5 rounded-md border border-white/10">
