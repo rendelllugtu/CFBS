@@ -59,7 +59,7 @@ export default function CheckoutRedirect() {
 
           <div className="flex flex-col gap-4">
             <a href={shopeeShopUrl} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="w-full bg-[#ee4d2d] hover:bg-[#ff5d3d] text-white font-bold h-16 text-lg shadow-[0_4px_20px_rgba(238,77,45,0.4)]">
+              <Button size="lg" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold h-16 text-lg shadow-[0_0_20px_rgba(255,215,0,0.3)]">
                 Proceed to Shopee Store <ExternalLink className="ml-2 h-5 w-5" />
               </Button>
             </a>
@@ -69,9 +69,9 @@ export default function CheckoutRedirect() {
               <span className="text-xs text-muted-foreground font-bold uppercase tracking-widest">OR</span>
               <div className="h-[1px] flex-1 bg-white/5" />
             </div>
-
+ 
             <a href={messengerUrl} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" variant="outline" className="w-full border-blue-500/20 text-blue-500 hover:bg-blue-500/10 h-14 font-bold">
+              <Button size="lg" variant="outline" className="w-full border-primary/20 text-primary hover:bg-primary/10 h-14 font-bold">
                 <MessageCircle className="mr-2 h-5 w-5" /> Chat for Faster Order
               </Button>
             </a>

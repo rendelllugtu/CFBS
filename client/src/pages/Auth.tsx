@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, LogIn, UserPlus, Github, Mail, ArrowLeft, Loader2, Check } from "lucide-react";
+import { ShoppingBag, LogIn, UserPlus, Facebook, Mail, ArrowLeft, Loader2, Check } from "lucide-react";
 import { Link } from "wouter";
 
 export default function AuthPage() {
@@ -58,7 +58,7 @@ export default function AuthPage() {
       {/* Background Decorative Elements */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yellow-500/10 blur-[120px] rounded-full" />
-      <div className="absolute top-[20%] right-[10%] w-[20%] h-[20%] bg-blue-500/10 blur-[120px] rounded-full" />
+      <div className="absolute top-[20%] right-[10%] w-[20%] h-[20%] bg-primary/5 blur-[120px] rounded-full" />
 
       <div className="container relative z-10 px-4">
         <motion.div
@@ -77,11 +77,11 @@ export default function AuthPage() {
 
           {/* Logo Section */}
           <div className="flex flex-col items-center mb-8 text-center">
-            <div className="h-16 w-16 bg-primary/10 border border-primary/20 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(255,215,0,0.2)]">
-              <ShoppingBag className="h-8 w-8 text-primary" />
+            <div className="h-20 w-20 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-[0_0_30px_rgba(255,215,0,0.1)] overflow-hidden">
+              <img src="/logo.png" alt="Cavite Food Business Supply" className="h-full w-full object-cover" />
             </div>
             <h1 className="text-4xl font-display font-bold text-white tracking-tight">
-              Cavite <span className="text-primary italic">Mart</span>
+              Cavite <span className="text-primary italic text-shadow-glow">Mart</span>
             </h1>
             <p className="text-muted-foreground mt-2">Premium Supplies for Your Business</p>
           </div>
@@ -198,8 +198,8 @@ export default function AuthPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" className="border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl" onClick={() => window.location.href = `/api/login?returnTo=${encodeURIComponent(returnTo)}`}>
-                    <Github className="mr-2 h-4 w-4" /> Replit
+                  <Button variant="outline" className="border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl" onClick={handleMockLogin}>
+                    <Facebook className="mr-2 h-4 w-4 text-[#1877F2]" /> Facebook
                   </Button>
                   <Button variant="outline" className="border-white/10 bg-white/5 hover:bg-white/10 text-white h-12 rounded-xl" onClick={handleMockLogin}>
                     <Mail className="mr-2 h-4 w-4" /> Google

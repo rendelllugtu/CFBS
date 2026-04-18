@@ -186,7 +186,7 @@ export default function Cart() {
                   <Button
                     variant="outline"
                     size="lg"
-                    className="w-full border-blue-500/20 text-blue-500 hover:bg-blue-500/10 h-14 rounded-2xl font-bold flex items-center justify-center gap-2"
+                    className="w-full border-primary/20 text-primary hover:bg-primary/10 h-14 rounded-2xl font-bold flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="h-5 w-5" /> Chat for Faster Order
                   </Button>

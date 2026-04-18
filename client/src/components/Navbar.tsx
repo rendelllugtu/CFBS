@@ -31,8 +31,8 @@ export function Navbar() {
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="h-9 w-9 bg-gradient-to-br from-primary to-orange-500 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-            <span className="font-display font-bold text-lg text-primary-foreground">CF</span>
+          <div className="h-10 w-10 overflow-hidden rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
+            <img src="/logo.png" alt="Cavite Food Business Supply" className="h-full w-full object-cover" />
           </div>
           <span className="font-display font-bold text-xl tracking-tighter hidden sm:block">
             CFBS<span className="text-primary">.</span>
